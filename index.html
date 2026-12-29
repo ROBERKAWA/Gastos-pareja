@@ -1,127 +1,782 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gastos de pareja</title>
 <style>
-:root{--bg:#faf7f2;--card:#fff;--tx:#241f1a;--mu:#7a7168;--ln:#e8e1d6;--a:#d9603b;--b:#2f7d79;--ok:#2e7d4f;--hl:#fff3e8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171513;--card:#221f1c;--tx:#f0ebe3;--mu:#a0968a;--ln:#3a3530;--a:#f0845f;--b:#52b3ad;--ok:#6cc58d;--hl:#33281f;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#171513;--card:#221f1c;--tx:#f0ebe3;--mu:#a0968a;--ln:#3a3530;--a:#f0845f;--b:#52b3ad;--ok:#6cc58d;--hl:#33281f;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-#app{max-width:520px;margin:0 auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
-.card.edit{border-color:var(--a);box-shadow:0 0 0 2px var(--a) inset}
-.card.warn{background:var(--hl);border-color:var(--a);font-size:14px}
-h3{margin:0 0 8px;font-size:15px}
-input,select,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;width:100%;margin-bottom:8px}
-button{cursor:pointer;background:var(--tx);color:var(--bg);border:0;font-weight:600}
-button.sec{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
-.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-.names{display:flex;gap:8px}.names input{font-weight:700;margin:0}
-.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{background:var(--card);color:var(--mu);border:1px solid var(--ln);padding:8px}
-.tabs button.on{background:var(--tx);color:var(--bg)}
-.nav{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize;font-weight:600}
-.nav button{width:44px;margin:0}
-.big{font-size:20px;font-weight:700;margin:4px 0}.mu{color:var(--mu);font-size:13px}
-.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--ln);margin:8px 0 4px}
-.it{display:flex;justify-content:space-between;gap:8px;padding:9px 6px;border-top:1px solid var(--ln);border-radius:8px}
-.it:first-child{border-top:0}.it.on{background:var(--hl)}
-.it button{width:auto;background:none;color:var(--mu);padding:0 6px;margin:0;font-size:17px}
-.cols{display:flex;align-items:flex-end;gap:8px;height:130px}.col{flex:1;text-align:center;font-size:11px;color:var(--mu)}
-.pair{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100px}.pair i{width:12px;border-radius:3px 3px 0 0;display:block}
-.hb{height:10px;border-radius:5px;background:var(--a);margin:2px 0 8px}
-label{font-size:13px;color:var(--mu);display:block;margin-bottom:3px}
-.pct input{font-size:18px;font-weight:700;text-align:center}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.chips button{width:auto;flex:1 1 auto;background:var(--card);color:var(--tx);border:1px solid var(--ln);padding:7px 8px;margin:0;font-weight:500;font-size:13px}
-</style></head><body><div id="app"></div>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --ink:#1c2733; --muted:#66788a;
+    --accent:#0e7c66; --accent2:#0a5f4f; --danger:#b3261e; --line:#dde5ec;
+    --soft:#e8f4f1; --warn:#fff4e0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+  header{background:var(--accent);color:#fff;padding:14px 16px 10px;position:sticky;top:0;z-index:5}
+  header h1{margin:0 0 10px;font-size:20px}
+  .names{display:flex;gap:8px;align-items:center}
+  .names input{flex:1;min-width:0;padding:9px 10px;border:0;border-radius:10px;font-size:16px}
+  .names span{font-weight:700}
+  #syncStatus{margin-top:9px;font-size:13px;background:rgba(255,255,255,.18);display:inline-block;padding:4px 10px;border-radius:999px}
+  nav{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:118px;z-index:4}
+  nav button{flex:1;padding:13px 4px;border:0;background:none;font-size:16px;color:var(--muted);cursor:pointer}
+  nav button.active{color:var(--accent2);font-weight:700;border-bottom:3px solid var(--accent)}
+  main{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .card h2{margin:0 0 12px;font-size:17px}
+  .monthbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .monthbar button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
+  .monthbar strong{font-size:18px;text-transform:capitalize}
+  .big{font-size:30px;font-weight:800}
+  .muted{color:var(--muted);font-size:14px}
+  .balance{margin-top:10px;background:var(--soft);border-radius:10px;padding:11px;font-weight:600}
+  .rowline{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+  label{display:block;font-weight:600;margin:13px 0 6px}
+  input[type=text],input[type=number],input[type=date],input[type=password],select,textarea{
+    width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+  textarea{min-height:90px;font-size:13px}
+  input[type=range]{width:100%;height:36px}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;padding:12px 4px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px;cursor:pointer;min-height:48px}
+  .seg button.sel{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+  .btn{display:block;width:100%;padding:14px;border:0;border-radius:11px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:14px;min-height:50px}
+  .btn:active{background:var(--accent2)}
+  .btn.secondary{background:#fff;color:var(--accent2);border:1px solid var(--accent)}
+  .btn.danger{background:#fff;color:var(--danger);border:1px solid var(--danger)}
+  .expense{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:13px 2px;cursor:pointer;font-size:16px;color:var(--ink)}
+  .expense:last-child{border-bottom:0}
+  .expense .amt{font-weight:800;white-space:nowrap}
+  .histrow{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:13px 2px;cursor:pointer;font-size:15px;color:var(--ink)}
+  .barwrap{margin:8px 0 14px}
+  .barlabel{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+  .bar{height:16px;background:#edf1f4;border-radius:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:8px}
+  .bar.b i{background:#e08a00}
+  .note{background:var(--warn);border-radius:10px;padding:11px;font-size:14px;margin-top:12px}
+  .ok{color:var(--accent2);font-weight:700}
+  .err{color:var(--danger);font-weight:700}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>💑 Gastos de pareja</h1>
+  <div class="names">
+    <input id="nameA" type="text" aria-label="Nombre de la primera persona" autocomplete="off">
+    <span aria-hidden="true">+</span>
+    <input id="nameB" type="text" aria-label="Nombre de la segunda persona" autocomplete="off">
+  </div>
+  <div id="syncStatus" role="status">Sin configurar</div>
+</header>
+
+<nav aria-label="Secciones">
+  <button id="tabMes" class="active" type="button">Mes</button>
+  <button id="tabGraficos" type="button">Gráficos</button>
+  <button id="tabHistorial" type="button">Historial</button>
+</nav>
+
+<main>
+  <!-- MES -->
+  <section id="viewMes">
+    <div class="monthbar">
+      <button id="prevMonth" type="button" aria-label="Mes anterior">‹</button>
+      <strong id="monthLabel"></strong>
+      <button id="nextMonth" type="button" aria-label="Mes siguiente">›</button>
+    </div>
+
+    <div class="card">
+      <div class="muted">Total del mes</div>
+      <div class="big" id="monthTotal">0,00 €</div>
+      <div class="muted" id="monthCount"></div>
+      <div class="rowline"><span id="putALabel"></span><strong id="putA"></strong></div>
+      <div class="rowline"><span id="putBLabel"></span><strong id="putB"></strong></div>
+      <div class="balance" id="balanceBox"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="formTitle">Añadir gasto</h2>
+      <label for="fConcept">Concepto</label>
+      <input id="fConcept" type="text" placeholder="Ej.: compra semanal" autocomplete="off">
+      <label for="fAmount">Importe (€)</label>
+      <input id="fAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00">
+      <label for="fDate">Fecha</label>
+      <input id="fDate" type="date">
+      <label for="fCat">Categoría</label>
+      <select id="fCat"></select>
+      <label>¿Quién pagó?</label>
+      <div class="seg" role="group" aria-label="Quién pagó">
+        <button type="button" id="paidA"></button>
+        <button type="button" id="paidB"></button>
+        <button type="button" id="paidAB">Los dos</button>
+      </div>
+      <label for="fSplit">Reparto: <span id="splitLabel"></span></label>
+      <input id="fSplit" type="range" min="0" max="100" step="5" value="50">
+      <div class="muted" id="splitHint"></div>
+      <button class="btn" id="saveExpense" type="button">Añadir gasto</button>
+      <button class="btn secondary" id="cancelEdit" type="button" hidden>Cancelar</button>
+      <button class="btn danger" id="deleteExpense" type="button" hidden>Borrar este gasto</button>
+    </div>
+
+    <div class="card">
+      <h2>Gastos del mes</h2>
+      <div id="expenseList"></div>
+      <p class="muted" id="noExpenses" hidden>Todavía no hay gastos este mes.</p>
+    </div>
+  </section>
+
+  <!-- GRÁFICOS -->
+  <section id="viewGraficos" hidden>
+    <div class="card">
+      <h2>Lo pagado por cada uno (últimos 6 meses)</h2>
+      <div id="chartMonths"></div>
+    </div>
+    <div class="card">
+      <h2 id="chartCatTitle">Por categoría</h2>
+      <div id="chartCats"></div>
+      <p class="muted" id="noCats" hidden>Sin gastos en el mes elegido.</p>
+    </div>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section id="viewHistorial" hidden>
+    <div class="card">
+      <h2>Historial por meses</h2>
+      <div id="historyList"></div>
+      <p class="muted" id="noHistory" hidden>Todavía no hay gastos guardados.</p>
+    </div>
+
+    <div class="card">
+      <h2>🔄 Sincronización automática</h2>
+      <p class="muted">Guarda los gastos en un repositorio <strong>privado</strong> de GitHub tuyo y los sincroniza entre los dos móviles. El token se guarda solo en este móvil, nunca dentro de la app.</p>
+      <label for="syncOwner">Usuario de GitHub</label>
+      <input id="syncOwner" type="text" autocomplete="off" autocapitalize="none" placeholder="ROBERKAWA">
+      <label for="syncRepo">Repositorio privado de datos</label>
+      <input id="syncRepo" type="text" autocomplete="off" autocapitalize="none" placeholder="gastos-pareja-datos">
+      <label for="syncToken">Token de GitHub</label>
+      <input id="syncToken" type="password" autocomplete="off" placeholder="Pega aquí tu token">
+      <button class="btn" id="syncSave" type="button">Guardar y sincronizar ahora</button>
+      <button class="btn danger" id="syncOff" type="button">Desconectar en este móvil</button>
+      <p id="syncMsg" role="status"></p>
+      <div class="note">Al conectar por primera vez, lo de este móvil y lo que haya en GitHub <strong>se fusiona</strong>: no se borra nada de ningún sitio.</div>
+    </div>
+
+    <div class="card">
+      <h2>💾 Copia de seguridad</h2>
+      <p class="muted" id="lastBackup"></p>
+      <button class="btn secondary" id="downloadBackup" type="button">Descargar archivo</button>
+      <label for="loadFile">Cargar archivo</label>
+      <input id="loadFile" type="file" accept=".json,application/json">
+      <label for="backupText">O copia y pega el texto de la copia</label>
+      <textarea id="backupText" placeholder="Aquí aparecerá el texto al generar, o pega aquí una copia para restaurarla"></textarea>
+      <button class="btn secondary" id="genText" type="button">Generar texto</button>
+      <button class="btn" id="restoreText" type="button">Restaurar desde el texto</button>
+      <p class="muted">Restaurar sustituye los datos de este móvil por los de la copia. Hazlo solo si estás seguro.</p>
+    </div>
+  </section>
+</main>
+
 <script>
-const CATS=["Comida","Ocio","Viajes","Hogar","Transporte","Costura","Herramientas","Otros"];
-const $=id=>document.getElementById(id);
-const r2=x=>Math.round(x*100)/100;
-const num=v=>parseFloat(String(v).replace(",","."));
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt=n=>n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
-const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-const today=()=>{const d=new Date();return ym(d)+"-"+String(d.getDate()).padStart(2,"0")};
-const mlabel=k=>new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString("es-ES",{month:"long",year:"numeric"});
-const shift=(k,n)=>{const d=new Date(+k.slice(0,4),+k.slice(5)-1+n,1);return ym(d)};
-let storeOK=true;
-try{localStorage.setItem("gp1_t","1");localStorage.removeItem("gp1_t")}catch(e){storeOK=false}
-try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-function load(){try{const s=JSON.parse(localStorage.getItem("gp1"));if(s&&s.n&&s.e)return s}catch(e){}return{n:["Yo","Mi novia"],e:[]}}
-function save(){try{localStorage.setItem("gp1",JSON.stringify(S))}catch(e){storeOK=false}}
-function lastBk(){try{return+localStorage.getItem("gp1_bk")||0}catch(e){return 0}}
-function markBk(){try{localStorage.setItem("gp1_bk",String(Date.now()))}catch(e){}}
-function warn(){
-let w=[];const p=location.protocol;
-if(!storeOK)w.push("⚠️ Este navegador no deja guardar datos: lo que añadas se perderá al cerrar. Abre la app en una pestaña normal (no privada).");
-else if(p=="file:"||p=="content:")w.push("⚠️ Estás abriendo la app como archivo suelto. En el móvil los datos pueden desaparecer. Publícala en una dirección web fija (GitHub Pages) y haz copias a menudo.");
-const b=lastBk();
-if(S.e.length&&(!b||Date.now()-b>30*864e5))w.push("💾 "+(b?"Hace más de un mes que no haces":"Aún no has hecho")+" copia de seguridad. Ve a <b>Historial</b> y pulsa <b>Descargar archivo</b>.");
-return w.length?`<div class="card warn">${w.join("<br><br>")}</div>`:""}
-let S=load(),view="mes",M=ym(new Date()),ed=null;
-function calc(l){let pA=0,pB=0,net=0;l.forEach(e=>{const a=e.paid=="A"?e.amt:e.paid=="AB"?e.amt/2:0;pA+=a;pB+=e.amt-a;net+=a-e.amt*e.pa/100});return{pA,pB,net}}
-function rep(e,A,B){const p=r2(e.pa);
-if(e.paid=="A"&&p==100||e.paid=="B"&&p==0)return"personal";
-if(p==100)return"todo para "+esc(A);
-if(p==0)return"todo para "+esc(B);
-return esc(A)+" "+p+"% · "+esc(B)+" "+r2(100-p)+"%"}
-function render(){
-const[A,B]=S.n,list=S.e.filter(e=>e.d.startsWith(M)).sort((x,y)=>y.d.localeCompare(x.d)||y.id-x.id),r=calc(list),tot=r.pA+r.pB;
-let h=`<div class="names"><input value="${esc(A)}" onchange="nm(0,this.value)" style="color:var(--a)"><input value="${esc(B)}" onchange="nm(1,this.value)" style="color:var(--b)"></div>
-<div class="tabs">${[["mes","Mes"],["graf","Gráficos"],["hist","Historial"]].map(t=>`<button class="${view==t[0]?"on":""}" onclick="view='${t[0]}';render()">${t[1]}</button>`).join("")}</div>`+warn();
-if(view=="hist"){
-const ks=[...new Set(S.e.map(e=>e.d.slice(0,7)))].sort().reverse();
-h+=`<div class="card"><h3>Meses anteriores</h3>`+(ks.length?ks.map(k=>{const c=calc(S.e.filter(e=>e.d.startsWith(k))),n=c.net;
-return`<div class="it" onclick="M='${k}';view='mes';render()" style="cursor:pointer"><div><b style="text-transform:capitalize">${mlabel(k)}</b><div class="mu">${esc(A)} ${fmt(c.pA)} · ${esc(B)} ${fmt(c.pB)}</div></div><div class="mu" style="text-align:right">${Math.abs(n)<.01?"En paz":esc(n>0?B:A)+" debe<br><b>"+fmt(Math.abs(n))+"</b>"}</div></div>`}).join(""):`<div class="mu">Aún no hay gastos.</div>`)+`</div>`+bkCard()}
-else if(view=="graf"){
-const ks=[0,1,2,3,4,5].map(i=>shift(M,i-5)),d=ks.map(k=>calc(S.e.filter(e=>e.d.startsWith(k)))),mx=Math.max(1,...d.map(x=>Math.max(x.pA,x.pB)));
-h+=`<div class="card"><h3>Lo que ha pagado cada uno (6 meses)</h3><div class="cols">${ks.map((k,i)=>`<div class="col"><div class="pair"><i style="background:var(--a);height:${d[i].pA/mx*100}%"></i><i style="background:var(--b);height:${d[i].pB/mx*100}%"></i></div>${mlabel(k).slice(0,3)}</div>`).join("")}</div>
-<div class="mu" style="margin-top:8px"><b style="color:var(--a)">■</b> ${esc(A)} &nbsp; <b style="color:var(--b)">■</b> ${esc(B)}</div></div>`;
-const cs=CATS.map(c=>[c,list.filter(e=>e.cat==c).reduce((s,e)=>s+e.amt,0)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
-h+=`<div class="card"><h3>Por categoría · <span style="text-transform:capitalize">${mlabel(M)}</span></h3>`+(cs.length?cs.map(x=>`<div class="row" style="justify-content:space-between"><span>${x[0]}</span><b style="text-align:right">${fmt(x[1])}</b></div><div class="hb" style="width:${x[1]/cs[0][1]*100}%"></div>`).join(""):`<div class="mu">Sin gastos este mes.</div>`)+`</div>
-<div class="nav card"><button onclick="M=shift(M,-1);render()">‹</button>${mlabel(M)}<button onclick="M=shift(M,1);render()">›</button></div>`}
-else{
-const n=r.net,pc=tot?r.pA/tot*100:50;
-const F=ed&&S.e.find(e=>e.id==ed)||null,sp=v=>F&&F.paid==v?" selected":"",pa0=F?r2(F.pa):50;
-h+=`<div class="card nav"><button onclick="M=shift(M,-1);render()">‹</button>${mlabel(M)}<button onclick="M=shift(M,1);render()">›</button></div>
-<div class="card"><div class="mu">Balance del mes</div><div class="big" style="color:${Math.abs(n)<.01?"var(--ok)":"var(--tx)"}">${Math.abs(n)<.01?"Estáis en paz":esc(n>0?B:A)+" le debe "+fmt(Math.abs(n))+" a "+esc(n>0?A:B)}</div>
-<div class="bar"><div style="width:${pc}%;background:var(--a)"></div><div style="flex:1;background:var(--b)"></div></div>
-<div class="row mu"><span>${esc(A)} pagó ${fmt(r.pA)} (${Math.round(pc)}%)</span><span style="text-align:right">${esc(B)} pagó ${fmt(r.pB)} (${tot?Math.round(100-pc):50}%)</span></div></div>
-<div class="card${F?" edit":""}" id="frm"><h3>${F?"Editar gasto":"Añadir gasto"}</h3>
-<input id="c" value="${F?esc(F.c):""}" placeholder="Concepto (cena, hilos, taladro…)">
-<div class="row"><input id="m" inputmode="decimal" value="${F?String(F.amt).replace(".",","):""}" placeholder="Importe €"><input id="d" type="date" value="${F?F.d:(M==ym(new Date())?today():M+"-01")}"></div>
-<select id="k">${CATS.map(c=>`<option${F&&F.cat==c?" selected":""}>${c}</option>`).join("")}</select>
-<label>¿Quién pagó?</label><select id="p"><option value="A"${sp("A")}>${esc(A)}</option><option value="B"${sp("B")}>${esc(B)}</option><option value="AB"${sp("AB")}>A medias (mitad cada uno)</option></select>
-<label>¿Cuánto le toca pagar a cada uno?</label>
-<div class="row pct"><div><label style="color:var(--a)">${esc(A)} %</label><input id="qa" inputmode="decimal" value="${pa0}" oninput="syncP(0)"></div><div><label style="color:var(--b)">${esc(B)} %</label><input id="qb" inputmode="decimal" value="${r2(100-pa0)}" oninput="syncP(1)"></div></div>
-<div class="chips">${[[50,"50/50"],[60,"60/40"],[40,"40/60"],[100,"Todo "+A],[0,"Todo "+B]].map(x=>`<button type="button" onclick="setP(${x[0]})">${esc(x[1])}</button>`).join("")}</div>
-<button onclick="add()">${F?"Guardar cambios":"Añadir"}</button>${F?`<button class="sec" onclick="ed=null;render()">Cancelar</button>`:""}</div>
-<div class="card"><h3>Gastos del mes (${fmt(tot)})</h3>`+(list.length?list.map(e=>`<div class="it${e.id==ed?" on":""}"><div><b>${esc(e.c||e.cat)}</b><div class="mu">${e.d.slice(8)}/${e.d.slice(5,7)} · ${e.cat} · pagó ${e.paid=="AB"?"a medias":esc(e.paid=="A"?A:B)} · ${rep(e,A,B)}</div></div><div style="text-align:right;white-space:nowrap"><b>${fmt(e.amt)}</b><br><button onclick="edit(${e.id})" aria-label="Editar">✎</button><button onclick="del(${e.id})" aria-label="Borrar">✕</button></div></div>`).join(""):`<div class="mu">Aún no hay gastos este mes.</div>`)+`</div>`}
-$("app").innerHTML=h}
-function nm(i,v){S.n[i]=v.trim()||(i?"Mi novia":"Yo");save();render()}
-function syncP(i){const src=$(i?"qb":"qa"),dst=$(i?"qa":"qb"),v=num(src.value);dst.value=isNaN(v)?"":r2(100-v)}
-function setP(v){$("qa").value=v;$("qb").value=r2(100-v)}
-function edit(id){const e=S.e.find(x=>x.id==id);if(!e)return;ed=id;view="mes";M=e.d.slice(0,7);render();$("frm").scrollIntoView({behavior:"smooth",block:"start"})}
-function add(){
-const amt=num($("m").value);
-if(!(amt>0)){alert("Pon un importe válido");return}
-const pa=num($("qa").value);
-if(isNaN(pa)||pa<0||pa>100){alert("El porcentaje debe estar entre 0 y 100");return}
-const d=$("d").value||today();
-const o={d,c:$("c").value.trim(),amt,cat:$("k").value,paid:$("p").value,pa:r2(pa)};
-if(ed){const e=S.e.find(x=>x.id==ed);if(e)Object.assign(e,o);ed=null}
-else S.e.push({id:Date.now(),...o});
-M=d.slice(0,7);save();render()}
-function bkCard(){const b=lastBk();return`<div class="card"><h3>Copia de seguridad</h3><div class="mu" style="margin-bottom:8px">Última copia: ${b?new Date(b).toLocaleDateString("es-ES"):"nunca"}. Guarda el archivo en Google Drive o envíatelo por correo.</div>
-<div class="row"><button onclick="bkDownload()">Descargar archivo</button><button class="sec" onclick="$('bkf').click()">Cargar archivo</button></div>
-<input id="bkf" type="file" accept=".json,application/json" style="display:none" onchange="bkLoad(this)">
-<div class="mu" style="margin:6px 0 8px">O por texto (para pasarla a otro dispositivo):</div><textarea id="bk" rows="4" placeholder="Aquí aparece la copia, o pega aquí una copia para restaurar" style="width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:8px"></textarea><div class="row"><button class="sec" onclick="bkMake()">Generar texto</button><button class="sec" onclick="bkRestore()">Restaurar texto</button></div></div>`}
-function bkDownload(){const b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="gastos-pareja-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);markBk();setTimeout(render,300)}
-function bkLoad(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!x.n||!x.e)throw 0;if(confirm("Esto sustituirá los gastos actuales. ¿Continuar?")){S=x;ed=null;save();render()}}catch(e){alert("El archivo no es una copia válida")}};rd.readAsText(f);inp.value=""}
-function bkMake(){const t=JSON.stringify(S),x=$("bk");x.value=t;x.select();markBk();try{navigator.clipboard.writeText(t).then(()=>alert("Copia copiada. Pégala en el otro dispositivo."),()=>alert("Copia generada: copia el texto manualmente."))}catch(e){alert("Copia generada: copia el texto manualmente.")}}
-function bkRestore(){try{const x=JSON.parse($("bk").value);if(!x.n||!x.e)throw 0;if(confirm("Esto sustituirá los gastos actuales. ¿Continuar?")){S=x;ed=null;save();render()}}catch(e){alert("El texto no es una copia válida")}}
-function del(id){if(confirm("¿Borrar este gasto?")){S.e=S.e.filter(e=>e.id!=id);if(ed==id)ed=null;save();render()}}
-render();
-</script></body></html>
+"use strict";
+/* ============ Lógica pura (probable sin navegador) ============ */
+var CATEGORIES = ["🛒 Supermercado","🏠 Casa","🍽️ Comer fuera","🚗 Transporte","💡 Suministros","🎉 Ocio","🏥 Salud","✈️ Viajes","📦 Otros"];
+
+function num(x){ var n = Number(x); return isFinite(n) ? n : 0; }
+function clone(x){ return JSON.parse(JSON.stringify(x)); }
+
+function normalizeExpense(e){
+  if(!e || e.id == null) return null;
+  var pa = Math.min(100, Math.max(0, num(e.pa == null ? 50 : e.pa)));
+  return {
+    id: e.id,
+    c: String(e.c == null ? "" : e.c),
+    amt: Math.round(num(e.amt) * 100) / 100,
+    d: String(e.d || ""),
+    cat: String(e.cat || "📦 Otros"),
+    paid: (e.paid === "B" || e.paid === "AB") ? e.paid : "A",
+    pa: pa
+  };
+}
+
+function normalizeData(raw){
+  raw = raw || {};
+  var names = Array.isArray(raw.n) ? raw.n : [];
+  var out = {
+    n: [String(names[0] || "Yo"), String(names[1] || "Mi novia")],
+    e: [], del: {}, upd: {}, nUpd: num(raw.nUpd)
+  };
+  (Array.isArray(raw.e) ? raw.e : []).forEach(function(e){
+    var ne = normalizeExpense(e); if(ne) out.e.push(ne);
+  });
+  ["del","upd"].forEach(function(k){
+    var src = (raw[k] && typeof raw[k] === "object") ? raw[k] : {};
+    Object.keys(src).forEach(function(id){ out[k][id] = num(src[id]); });
+  });
+  return out;
+}
+
+function effectiveUpd(data, expense){
+  var u = data.upd[String(expense.id)];
+  return (u == null || u === 0) ? num(expense.id) : u;
+}
+
+/* Fusión sin pérdida de dos conjuntos de datos (local y remoto). */
+function mergeData(aRaw, bRaw){
+  var a = normalizeData(aRaw), b = normalizeData(bRaw);
+  var del = {}, upd = {}, byId = {};
+  [a, b].forEach(function(src){
+    Object.keys(src.del).forEach(function(id){
+      del[id] = Math.max(del[id] || 0, src.del[id]);
+    });
+    Object.keys(src.upd).forEach(function(id){
+      upd[id] = Math.max(upd[id] || 0, src.upd[id]);
+    });
+    src.e.forEach(function(exp){
+      var id = String(exp.id), u = effectiveUpd(src, exp);
+      upd[id] = Math.max(upd[id] || 0, u);
+      var cur = byId[id];
+      if(!cur || u > cur.u ||
+         (u === cur.u && JSON.stringify(exp) > JSON.stringify(cur.exp))){
+        byId[id] = {exp: exp, u: u};
+      }
+    });
+  });
+  var expenses = [];
+  Object.keys(byId).forEach(function(id){
+    var item = byId[id];
+    /* Un borrado solo elimina si es posterior a la última edición. */
+    if(del[id] != null && del[id] > item.u) return;
+    expenses.push(item.exp);
+  });
+  expenses.sort(function(x, y){ return num(x.id) - num(y.id); });
+  var names, nUpd = Math.max(a.nUpd, b.nUpd);
+  if(a.nUpd > b.nUpd) names = a.n;
+  else if(b.nUpd > a.nUpd) names = b.n;
+  else names = (JSON.stringify(a.n) >= JSON.stringify(b.n)) ? a.n : b.n;
+  /* Limpiar metadatos de gastos ya borrados y sin rastro útil se conserva
+     del/upd: hacen falta para que el borrado llegue al otro móvil. */
+  return {n: names.slice(), e: expenses, del: del, upd: upd, nUpd: nUpd};
+}
+
+function canonical(data){
+  var d = normalizeData(data);
+  d.e.sort(function(x, y){ return num(x.id) - num(y.id); });
+  ["del","upd"].forEach(function(k){
+    var sorted = {};
+    Object.keys(d[k]).sort().forEach(function(id){ sorted[id] = d[k][id]; });
+    d[k] = sorted;
+  });
+  return JSON.stringify(d);
+}
+
+/* Balance de una lista de gastos.
+   pa = % que asume A. Si paga A, B le debe su parte; si paga B, al revés;
+   si pagan los dos, cada uno pone su % en el momento y no queda deuda. */
+function computeBalance(expenses){
+  var total = 0, putA = 0, putB = 0, netA = 0; /* netA > 0: B debe a A */
+  (expenses || []).forEach(function(raw){
+    var e = normalizeExpense(raw); if(!e) return;
+    var shareA = e.amt * e.pa / 100, shareB = e.amt - shareA;
+    total += e.amt;
+    if(e.paid === "A"){ putA += e.amt; netA += shareB; }
+    else if(e.paid === "B"){ putB += e.amt; netA -= shareA; }
+    else { putA += shareA; putB += shareB; }
+  });
+  var r = function(x){ return Math.round(x * 100) / 100; };
+  return {total: r(total), putA: r(putA), putB: r(putB), netA: r(netA), count: (expenses || []).length};
+}
+
+function encodeBase64Utf8(text){
+  var bytes = new TextEncoder().encode(text), bin = "";
+  for(var i = 0; i < bytes.length; i += 0x8000){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+function decodeBase64Utf8(b64){
+  var bin = atob(String(b64).replace(/\s/g, ""));
+  var bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function syncError(message){ var e = new Error(message); e.userMessage = message; return e; }
+
+/* Núcleo de sincronización con fetch inyectable (para poder probarlo).
+   local: datos normalizables. Devuelve {merged, uploaded}. */
+async function performSync(opts){
+  var cfg = opts.config, fetchFn = opts.fetchFn, local = normalizeData(opts.local);
+  var base = "https://api.github.com/repos/" + encodeURIComponent(cfg.owner) +
+             "/" + encodeURIComponent(cfg.repo);
+  var headers = {
+    "Authorization": "Bearer " + cfg.token,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+  async function call(url, init){
+    var res;
+    try{ res = await fetchFn(url, init); }
+    catch(err){ throw syncError("Sin conexión. Se guardará al volver internet."); }
+    return res;
+  }
+  function httpError(status){
+    if(status === 401) return syncError("El token no es válido o ha caducado. Crea uno nuevo y pégalo otra vez.");
+    if(status === 403) return syncError("GitHub no deja acceder: revisa que el token tenga permiso Contents (lectura y escritura) sobre ese repositorio.");
+    if(status === 404) return syncError("No se encuentra el repositorio. Revisa el usuario, el nombre del repo y que el token tenga acceso a él.");
+    return syncError("GitHub respondió con un error (" + status + "). Inténtalo de nuevo en un momento.");
+  }
+
+  for(var attempt = 1; attempt <= 3; attempt++){
+    var getRes = await call(base + "/contents/datos.json?ref=main",
+                            {method: "GET", headers: headers});
+    var remote = null, sha = null;
+    if(getRes.status === 200){
+      var body = await getRes.json();
+      sha = body.sha || null;
+      try{ remote = normalizeData(JSON.parse(decodeBase64Utf8(body.content || ""))); }
+      catch(err){ throw syncError("El archivo datos.json de GitHub está dañado o no es de esta app. No se ha tocado nada."); }
+    } else if(getRes.status === 404){
+      /* ¿Falta el archivo o falta el repo / acceso? */
+      var repoRes = await call(base, {method: "GET", headers: headers});
+      if(repoRes.status !== 200) throw httpError(repoRes.status);
+      remote = null; /* el repo existe: aún no hay datos.json, se crea */
+    } else {
+      throw httpError(getRes.status);
+    }
+
+    var merged = mergeData(local, remote || {n: local.n, e: [], del: {}, upd: {}, nUpd: 0});
+    if(remote && canonical(merged) === canonical(remote)){
+      return {merged: merged, uploaded: false};
+    }
+    var payload = {
+      app: "gastos-pareja", v: 2, fecha: new Date().toISOString(),
+      n: merged.n, e: merged.e, del: merged.del, upd: merged.upd, nUpd: merged.nUpd
+    };
+    var putBody = {
+      message: "Sincronizar gastos de pareja",
+      content: encodeBase64Utf8(JSON.stringify(payload, null, 2)),
+      branch: "main"
+    };
+    if(sha) putBody.sha = sha;
+    var putRes = await call(base + "/contents/datos.json", {
+      method: "PUT",
+      headers: Object.assign({"Content-Type": "application/json"}, headers),
+      body: JSON.stringify(putBody)
+    });
+    if(putRes.status === 200 || putRes.status === 201){
+      return {merged: merged, uploaded: true};
+    }
+    if((putRes.status === 409 || putRes.status === 422) && attempt < 3){
+      local = merged; /* otro móvil escribió a la vez: re-leer y re-fusionar */
+      continue;
+    }
+    throw httpError(putRes.status);
+  }
+  throw syncError("No se pudo sincronizar tras varios intentos. Prueba otra vez.");
+}
+
+if(typeof module !== "undefined" && module.exports){
+  module.exports = {CATEGORIES, normalizeData, normalizeExpense, mergeData,
+    canonical, computeBalance, encodeBase64Utf8, decodeBase64Utf8, performSync};
+}
+
+/* ============ App (solo navegador) ============ */
+if(typeof document !== "undefined"){
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var state = {n: ["Yo","Mi novia"], e: [], del: {}, upd: {}, nUpd: 0};
+  var config = null;           /* {owner, repo, token} */
+  var month = currentMonth();  /* "AAAA-MM" */
+  var editingId = null, paidSel = "A";
+  var syncing = false, syncQueued = false, debounceTimer = null;
+
+  function currentMonth(){
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  }
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+           "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function eur(x){
+    return x.toLocaleString("es-ES", {style: "currency", currency: "EUR"});
+  }
+  function monthName(ym){
+    var p = ym.split("-");
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, 1);
+    return d.toLocaleDateString("es-ES", {month: "long", year: "numeric"});
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ----- Persistencia local (claves compatibles con la app anterior) ----- */
+  function loadLocal(){
+    try{
+      var gp1 = JSON.parse(localStorage.getItem("gp1") || "null");
+      var meta = JSON.parse(localStorage.getItem("gp1_meta") || "null") || {};
+      if(gp1) state = normalizeData({n: gp1.n, e: gp1.e,
+        del: meta.del, upd: meta.upd, nUpd: meta.nUpd});
+    }catch(err){ /* datos locales ilegibles: se empieza vacío sin borrar claves */ }
+    try{ config = JSON.parse(localStorage.getItem("gp1_sync") || "null"); }
+    catch(err){ config = null; }
+  }
+  function saveLocal(){
+    localStorage.setItem("gp1", JSON.stringify({n: state.n, e: state.e}));
+    localStorage.setItem("gp1_meta", JSON.stringify(
+      {del: state.del, upd: state.upd, nUpd: state.nUpd}));
+  }
+  function changed(){
+    saveLocal();       /* primero en local, siempre (offline-first) */
+    renderAll();
+    scheduleSync();
+  }
+
+  /* ----- Sincronización ----- */
+  function setStatus(text, isError){
+    var el = $("syncStatus");
+    el.textContent = text;
+    el.style.background = isError ? "rgba(179,38,30,.55)" : "rgba(255,255,255,.18)";
+  }
+  function scheduleSync(){
+    if(!config) return;
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function(){ syncNow(); }, 1500);
+  }
+  async function syncNow(){
+    if(!config){ setStatus("Sin configurar"); return; }
+    if(syncing){ syncQueued = true; return; }
+    syncing = true;
+    setStatus("Sincronizando…");
+    try{
+      var result = await performSync({
+        config: config, local: clone(state),
+        fetchFn: function(url, init){ return fetch(url, init); }
+      });
+      state = result.merged;
+      saveLocal();
+      renderAll();
+      var now = new Date();
+      setStatus("Sincronizado " + String(now.getHours()).padStart(2, "0") +
+                ":" + String(now.getMinutes()).padStart(2, "0"));
+      $("syncMsg").innerHTML = '<span class="ok">Sincronizado correctamente.</span>';
+    }catch(err){
+      var msg = err.userMessage || "No se pudo sincronizar.";
+      setStatus(msg.indexOf("Sin conexión") === 0 ?
+        "Sin conexión, se guardará al volver" : "Error al sincronizar", true);
+      $("syncMsg").innerHTML = '<span class="err">' + esc(msg) + "</span>";
+    }finally{
+      syncing = false;
+      if(syncQueued){ syncQueued = false; syncNow(); }
+    }
+  }
+
+  /* ----- Render ----- */
+  function monthExpenses(ym){
+    return state.e.filter(function(e){ return e.d.slice(0, 7) === ym; })
+      .sort(function(a, b){
+        return a.d === b.d ? num(b.id) - num(a.id) : (a.d < b.d ? 1 : -1);
+      });
+  }
+  function balanceText(bal){
+    if(Math.abs(bal.netA) < 0.005) return "Todo cuadrado 👍";
+    if(bal.netA > 0) return state.n[1] + " debe " + eur(bal.netA) + " a " + state.n[0];
+    return state.n[0] + " debe " + eur(-bal.netA) + " a " + state.n[1];
+  }
+  function renderAll(){
+    if(document.activeElement !== $("nameA")) $("nameA").value = state.n[0];
+    if(document.activeElement !== $("nameB")) $("nameB").value = state.n[1];
+    $("paidA").textContent = state.n[0];
+    $("paidB").textContent = state.n[1];
+    updateSplitLabel();
+
+    $("monthLabel").textContent = monthName(month);
+    var list = monthExpenses(month), bal = computeBalance(list);
+    $("monthTotal").textContent = eur(bal.total);
+    $("monthCount").textContent = bal.count === 1 ? "1 gasto" : bal.count + " gastos";
+    $("putALabel").textContent = "Ha puesto " + state.n[0];
+    $("putBLabel").textContent = "Ha puesto " + state.n[1];
+    $("putA").textContent = eur(bal.putA);
+    $("putB").textContent = eur(bal.putB);
+    $("balanceBox").textContent = balanceText(bal);
+
+    $("expenseList").innerHTML = list.map(function(e){
+      var who = e.paid === "AB" ? "Los dos" : state.n[e.paid === "B" ? 1 : 0];
+      return '<button type="button" class="expense" data-id="' + e.id + '">' +
+        "<span>" + esc(e.c || "(sin concepto)") +
+        '<br><span class="muted">' + esc(e.cat) + " · " + esc(e.d) +
+        " · pagó " + esc(who) + " · " + e.pa + "/" + (100 - e.pa) + "</span></span>" +
+        '<span class="amt">' + eur(e.amt) + "</span></button>";
+    }).join("");
+    $("noExpenses").hidden = list.length > 0;
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".expense"), function(btn){
+        btn.addEventListener("click", function(){ startEdit(btn.dataset.id); });
+      });
+
+    renderCharts();
+    renderHistory();
+    var bk = localStorage.getItem("gp1_bk");
+    $("lastBackup").textContent = bk ?
+      "Última copia descargada: " + new Date(Number(bk)).toLocaleString("es-ES") :
+      "Aún no has descargado ninguna copia en este móvil.";
+  }
+  function renderCharts(){
+    var months = [], base = month.split("-");
+    for(var i = 5; i >= 0; i--){
+      var d = new Date(Number(base[0]), Number(base[1]) - 1 - i, 1);
+      months.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"));
+    }
+    var data = months.map(function(ym){ return computeBalance(monthExpenses(ym)); });
+    var max = Math.max(1, Math.max.apply(null,
+      data.map(function(b){ return Math.max(b.putA, b.putB); })));
+    $("chartMonths").innerHTML = months.map(function(ym, i){
+      var b = data[i];
+      return '<div class="barwrap"><div class="barlabel"><span style="text-transform:capitalize">' +
+        esc(monthName(ym)) + "</span><span>" + eur(b.total) + "</span></div>" +
+        '<div class="barlabel"><span>' + esc(state.n[0]) + "</span><span>" + eur(b.putA) + "</span></div>" +
+        '<div class="bar"><i style="width:' + (b.putA / max * 100) + '%"></i></div>' +
+        '<div class="barlabel"><span>' + esc(state.n[1]) + "</span><span>" + eur(b.putB) + "</span></div>" +
+        '<div class="bar b"><i style="width:' + (b.putB / max * 100) + '%"></i></div></div>';
+    }).join("");
+
+    $("chartCatTitle").textContent = "Por categoría · " + monthName(month);
+    var byCat = {};
+    monthExpenses(month).forEach(function(e){ byCat[e.cat] = (byCat[e.cat] || 0) + e.amt; });
+    var cats = Object.keys(byCat).sort(function(a, b){ return byCat[b] - byCat[a]; });
+    var cmax = cats.length ? byCat[cats[0]] : 1;
+    $("chartCats").innerHTML = cats.map(function(cat){
+      return '<div class="barwrap"><div class="barlabel"><span>' + esc(cat) +
+        "</span><span>" + eur(byCat[cat]) + '</span></div><div class="bar"><i style="width:' +
+        (byCat[cat] / cmax * 100) + '%"></i></div></div>';
+    }).join("");
+    $("noCats").hidden = cats.length > 0;
+  }
+  function renderHistory(){
+    var byMonth = {};
+    state.e.forEach(function(e){
+      var ym = e.d.slice(0, 7);
+      (byMonth[ym] = byMonth[ym] || []).push(e);
+    });
+    var months = Object.keys(byMonth).sort().reverse();
+    $("historyList").innerHTML = months.map(function(ym){
+      var bal = computeBalance(byMonth[ym]);
+      return '<button type="button" class="histrow" data-month="' + ym + '">' +
+        '<span style="text-transform:capitalize">' + esc(monthName(ym)) +
+        '<br><span class="muted">' + bal.count + " gastos · " +
+        esc(balanceText(bal)) + '</span></span><strong>' + eur(bal.total) +
+        "</strong></button>";
+    }).join("");
+    $("noHistory").hidden = months.length > 0;
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".histrow"), function(btn){
+        btn.addEventListener("click", function(){
+          month = btn.dataset.month; showTab("Mes"); renderAll();
+        });
+      });
+  }
+
+  /* ----- Formulario ----- */
+  function updateSplitLabel(){
+    var pa = Number($("fSplit").value);
+    $("splitLabel").textContent = state.n[0] + " " + pa + "% · " +
+      state.n[1] + " " + (100 - pa) + "%";
+    $("splitHint").textContent = paidSel === "AB" ?
+      "Pagando los dos, cada uno pone su % en el momento." :
+      "Quien no pagó le debe su % a quien pagó.";
+  }
+  function setPaid(p){
+    paidSel = p;
+    $("paidA").classList.toggle("sel", p === "A");
+    $("paidB").classList.toggle("sel", p === "B");
+    $("paidAB").classList.toggle("sel", p === "AB");
+    updateSplitLabel();
+  }
+  function resetForm(){
+    editingId = null;
+    $("formTitle").textContent = "Añadir gasto";
+    $("saveExpense").textContent = "Añadir gasto";
+    $("cancelEdit").hidden = true;
+    $("deleteExpense").hidden = true;
+    $("fConcept").value = ""; $("fAmount").value = "";
+    $("fDate").value = todayISO(); $("fSplit").value = 50;
+    setPaid("A");
+  }
+  function startEdit(id){
+    var e = state.e.filter(function(x){ return String(x.id) === String(id); })[0];
+    if(!e) return;
+    editingId = e.id;
+    $("formTitle").textContent = "Editar gasto";
+    $("saveExpense").textContent = "Guardar cambios";
+    $("cancelEdit").hidden = false;
+    $("deleteExpense").hidden = false;
+    $("fConcept").value = e.c; $("fAmount").value = e.amt;
+    $("fDate").value = e.d; $("fCat").value = e.cat; $("fSplit").value = e.pa;
+    setPaid(e.paid);
+    window.scrollTo({top: 0, behavior: "smooth"});
+  }
+  function saveExpense(){
+    var amt = Math.round(num(String($("fAmount").value).replace(",", ".")) * 100) / 100;
+    if(!(amt > 0)){ alert("Pon un importe mayor que 0."); return; }
+    if(!$("fDate").value){ alert("Pon la fecha del gasto."); return; }
+    var now = Date.now();
+    var exp = normalizeExpense({
+      id: editingId || now,
+      c: $("fConcept").value.trim(), amt: amt, d: $("fDate").value,
+      cat: $("fCat").value, paid: paidSel, pa: Number($("fSplit").value)
+    });
+    if(editingId){
+      state.e = state.e.map(function(e){ return e.id === editingId ? exp : e; });
+    } else {
+      state.e.push(exp);
+    }
+    state.upd[String(exp.id)] = now;
+    delete state.del[String(exp.id)];
+    month = exp.d.slice(0, 7);
+    resetForm();
+    changed();
+  }
+  function deleteExpense(){
+    if(!editingId) return;
+    if(!confirm("¿Borrar este gasto? Se borrará también en el otro móvil al sincronizar.")) return;
+    var id = String(editingId);
+    state.e = state.e.filter(function(e){ return String(e.id) !== id; });
+    state.del[id] = Date.now();
+    resetForm();
+    changed();
+  }
+
+  /* ----- Copia manual (igual que antes, formato v1) ----- */
+  function backupJSON(){
+    return JSON.stringify({app: "gastos-pareja", v: 1,
+      fecha: new Date().toISOString(), n: state.n, e: state.e}, null, 2);
+  }
+  function restoreFromText(text){
+    var data;
+    try{ data = JSON.parse(text); }
+    catch(err){ alert("Ese texto no es una copia válida."); return; }
+    if(!data || data.app !== "gastos-pareja" || !Array.isArray(data.e)){
+      alert("Ese archivo no parece una copia de Gastos de pareja."); return;
+    }
+    if(!confirm("Restaurar sustituye los datos de este móvil por los de la copia (" +
+                data.e.length + " gastos). ¿Seguro?")) return;
+    var restored = normalizeData(data); /* acepta v1 y v2 */
+    var now = Date.now();
+    if(!data.upd) restored.e.forEach(function(e){ restored.upd[String(e.id)] = now; });
+    if(!data.nUpd) restored.nUpd = now;
+    state = restored;
+    resetForm();
+    changed();
+    alert("Copia restaurada: " + state.e.length + " gastos.");
+  }
+
+  /* ----- Pestañas ----- */
+  function showTab(name){
+    ["Mes","Graficos","Historial"].forEach(function(t){
+      $("view" + t).hidden = t !== name;
+      $("tab" + t).classList.toggle("active", t === name);
+    });
+  }
+
+  /* ----- Arranque ----- */
+  function init(){
+    loadLocal();
+    $("fCat").innerHTML = CATEGORIES.map(function(c){
+      return '<option value="' + esc(c) + '">' + esc(c) + "</option>";
+    }).join("");
+    $("syncOwner").value = (config && config.owner) || "ROBERKAWA";
+    $("syncRepo").value = (config && config.repo) || "gastos-pareja-datos";
+    if(config && config.token) $("syncToken").value = config.token;
+
+    $("tabMes").addEventListener("click", function(){ showTab("Mes"); });
+    $("tabGraficos").addEventListener("click", function(){ showTab("Graficos"); renderAll(); });
+    $("tabHistorial").addEventListener("click", function(){ showTab("Historial"); renderAll(); });
+    $("prevMonth").addEventListener("click", function(){ shiftMonth(-1); });
+    $("nextMonth").addEventListener("click", function(){ shiftMonth(1); });
+    function shiftMonth(delta){
+      var p = month.split("-");
+      var d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
+      month = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      renderAll();
+    }
+    ["nameA","nameB"].forEach(function(id, i){
+      $(id).addEventListener("change", function(){
+        var v = $(id).value.trim();
+        if(v && v !== state.n[i]){
+          state.n[i] = v; state.nUpd = Date.now(); changed();
+        } else { renderAll(); }
+      });
+    });
+    $("paidA").addEventListener("click", function(){ setPaid("A"); });
+    $("paidB").addEventListener("click", function(){ setPaid("B"); });
+    $("paidAB").addEventListener("click", function(){ setPaid("AB"); });
+    $("fSplit").addEventListener("input", updateSplitLabel);
+    $("saveExpense").addEventListener("click", saveExpense);
+    $("cancelEdit").addEventListener("click", resetForm);
+    $("deleteExpense").addEventListener("click", deleteExpense);
+
+    $("downloadBackup").addEventListener("click", function(){
+      var blob = new Blob([backupJSON()], {type: "application/json"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "gastos-pareja-" + todayISO() + ".json";
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+      localStorage.setItem("gp1_bk", String(Date.now()));
+      renderAll();
+    });
+    $("loadFile").addEventListener("change", function(){
+      var file = $("loadFile").files[0];
+      if(!file) return;
+      file.text().then(restoreFromText);
+      $("loadFile").value = "";
+    });
+    $("genText").addEventListener("click", function(){
+      $("backupText").value = backupJSON();
+      $("backupText").select();
+    });
+    $("restoreText").addEventListener("click", function(){
+      restoreFromText($("backupText").value);
+    });
+
+    $("syncSave").addEventListener("click", function(){
+      var owner = $("syncOwner").value.trim();
+      var repo = $("syncRepo").value.trim();
+      var token = $("syncToken").value.trim();
+      if(!owner || !repo || !token){
+        $("syncMsg").innerHTML = '<span class="err">Rellena usuario, repositorio y token.</span>';
+        return;
+      }
+      config = {owner: owner, repo: repo, token: token};
+      localStorage.setItem("gp1_sync", JSON.stringify(config));
+      syncNow();
+    });
+    $("syncOff").addEventListener("click", function(){
+      if(!confirm("¿Desconectar la sincronización en este móvil? Los gastos se quedan guardados aquí; solo se borra el token de este móvil.")) return;
+      config = null;
+      localStorage.removeItem("gp1_sync");
+      $("syncToken").value = "";
+      setStatus("Sin configurar");
+      $("syncMsg").textContent = "Desconectado en este móvil.";
+    });
+
+    document.addEventListener("visibilitychange", function(){
+      if(document.visibilityState === "visible") syncNow();
+    });
+    window.addEventListener("online", function(){ syncNow(); });
+    setInterval(function(){
+      if(document.visibilityState === "visible") syncNow();
+    }, 60000);
+
+    resetForm();
+    renderAll();
+    if(config) syncNow(); else setStatus("Sin configurar");
+  }
+  init();
+})();
+}
+</script>
+</body>
+</html>
