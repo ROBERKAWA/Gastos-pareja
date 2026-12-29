@@ -110,6 +110,11 @@
         <button type="button" id="paidAB">Los dos</button>
       </div>
       <label for="fSplit">Reparto: <span id="splitLabel"></span></label>
+      <div class="seg" role="group" aria-label="Repartos rápidos">
+        <button type="button" id="split100">100% – 0%</button>
+        <button type="button" id="split50">50% – 50%</button>
+        <button type="button" id="split0">0% – 100%</button>
+      </div>
       <input id="fSplit" type="range" min="0" max="100" step="5" value="50">
       <div class="muted" id="splitHint"></div>
       <button class="btn" id="saveExpense" type="button">Añadir gasto</button>
@@ -586,7 +591,11 @@ if(typeof document !== "undefined"){
     $("splitHint").textContent = paidSel === "AB" ?
       "Pagando los dos, cada uno pone su % en el momento." :
       "Quien no pagó le debe su % a quien pagó.";
+    $("split100").classList.toggle("sel", pa === 100);
+    $("split50").classList.toggle("sel", pa === 50);
+    $("split0").classList.toggle("sel", pa === 0);
   }
+  function setSplit(v){ $("fSplit").value = v; updateSplitLabel(); }
   function setPaid(p){
     paidSel = p;
     $("paidA").classList.toggle("sel", p === "A");
@@ -713,6 +722,9 @@ if(typeof document !== "undefined"){
     $("paidB").addEventListener("click", function(){ setPaid("B"); });
     $("paidAB").addEventListener("click", function(){ setPaid("AB"); });
     $("fSplit").addEventListener("input", updateSplitLabel);
+    $("split100").addEventListener("click", function(){ setSplit(100); });
+    $("split50").addEventListener("click", function(){ setSplit(50); });
+    $("split0").addEventListener("click", function(){ setSplit(0); });
     $("saveExpense").addEventListener("click", saveExpense);
     $("cancelEdit").addEventListener("click", resetForm);
     $("deleteExpense").addEventListener("click", deleteExpense);
