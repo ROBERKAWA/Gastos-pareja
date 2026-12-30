@@ -330,9 +330,11 @@ async function performSync(opts){
     return syncError("GitHub respondió con un error (" + status + "). Inténtalo de nuevo en un momento.");
   }
 
-  for(var attempt = 1; attempt <= 3; attempt++){
-    var getRes = await call(base + "/contents/datos.json?ref=main",
-                            {method: "GET", headers: headers});
+  for(var attempt = 1; attempt <= 5; attempt++){
+    /* Sin caché: GitHub puede servir la versión anterior durante un minuto
+       y eso hacía que al recargar no se viera el cambio del otro aparato. */
+    var getRes = await call(base + "/contents/datos.json?ref=main&t=" + Date.now(),
+                            {method: "GET", headers: headers, cache: "no-store"});
     var remote = null, sha = null;
     if(getRes.status === 200){
       var body = await getRes.json();
@@ -370,8 +372,9 @@ async function performSync(opts){
     if(putRes.status === 200 || putRes.status === 201){
       return {merged: merged, uploaded: true};
     }
-    if((putRes.status === 409 || putRes.status === 422) && attempt < 3){
-      local = merged; /* otro móvil escribió a la vez: re-leer y re-fusionar */
+    if((putRes.status === 409 || putRes.status === 422) && attempt < 5){
+      local = merged; /* otro aparato escribió a la vez: esperar y re-fusionar */
+      await new Promise(function(r){ setTimeout(r, attempt * 1500); });
       continue;
     }
     throw httpError(putRes.status);
@@ -780,7 +783,7 @@ if(typeof document !== "undefined"){
     window.addEventListener("online", function(){ syncNow(); });
     setInterval(function(){
       if(document.visibilityState === "visible") syncNow();
-    }, 60000);
+    }, 30000);
 
     resetForm();
     renderAll();
